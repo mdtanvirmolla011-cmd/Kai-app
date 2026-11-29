@@ -9,10 +9,10 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  http: ^1.2.1
-  speech_to_text: ^7.0.0
-  flutter_tts: ^4.0.2
-  permission_handler: ^11.3.1
+  http: any
+  speech_to_text: any
+  flutter_tts: any
+  permission_handler: any
 
 flutter:
   uses-material-design: true
