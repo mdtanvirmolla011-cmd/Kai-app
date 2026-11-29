@@ -13,24 +13,12 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
-      - name: Generate Android Platform Files & Configure SDK
+      - name: Generate Android Platform Files & Override minSdk
         run: |
           flutter create --platforms=android --project-name kai_app .
-          python3 -c '
-          import re, os
-          manifest = "android/app/src/main/AndroidManifest.xml"
-          with open(manifest, "r") as f: c = f.read()
-          perms = "<uses-permission android:name=\"android.permission.INTERNET\"/>\n    <uses-permission android:name=\"android.permission.RECORD_AUDIO\"/>\n    <application"
-          c = c.replace("<application", perms, 1).replace("android:label=\"kai_app\"", "android:label=\"KAI\"")
-          with open(manifest, "w") as f: f.write(c)
-
-          for gf in ["android/app/build.gradle.kts", "android/app/build.gradle"]:
-              if os.path.exists(gf):
-                  with open(gf, "r") as f: g = f.read()
-                  g = re.sub(r"minSdk\s*=\s*[^\n]+", "minSdk = 24", g)
-                  g = re.sub(r"minSdkVersion\s+[^\n]+", "minSdkVersion 24", g)
-                  with open(gf, "w") as f: f.write(g)
-          '
+          sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.RECORD_AUDIO" \/>\n    <application/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/android:label="kai_app"/android:label="KAI"/' android/app/src/main/AndroidManifest.xml
+          echo -e "\nandroid {\n    defaultConfig {\n        minSdk = 24\n    }\n}" >> android/app/build.gradle.kts
       - name: Get Dependencies & Build APK
         run: |
           flutter pub get
