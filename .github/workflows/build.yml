@@ -13,14 +13,14 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
-      - name: Generate Android Platform Files & Set SDK 37
+      - name: Generate Android Platform Files & Configure SDK
         run: |
           flutter create --platforms=android --project-name kai_app .
           sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.RECORD_AUDIO" \/>\n    <application/' android/app/src/main/AndroidManifest.xml
           sed -i 's/android:label="kai_app"/android:label="KAI"/' android/app/src/main/AndroidManifest.xml
-          echo "flutter.minSdkVersion=24" >> android/gradle.properties
-          echo "flutter.compileSdkVersion=37" >> android/gradle.properties
-          echo "flutter.targetSdkVersion=35" >> android/gradle.properties
+          sed -i 's/flutter.compileSdkVersion/37/g' android/app/build.gradle.kts
+          sed -i 's/flutter.minSdkVersion/24/g' android/app/build.gradle.kts
+          sed -i 's/flutter.targetSdkVersion/35/g' android/app/build.gradle.kts
       - name: Get Dependencies & Build APK
         run: |
           flutter pub get
