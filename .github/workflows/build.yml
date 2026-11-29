@@ -13,17 +13,28 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
-      - name: Generate Android Platform Files & Permissions
+      - name: Generate Android Platform Files & Configure SDK
         run: |
           flutter create --platforms=android --project-name kai_app .
-          sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.RECORD_AUDIO" \/>\n    <application/' android/app/src/main/AndroidManifest.xml
-          sed -i 's/android:label="kai_app"/android:label="KAI"/' android/app/src/main/AndroidManifest.xml
-          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 24/g' android/app/build.gradle.kts || true
-          sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 24/g' android/app/build.gradle || true
+          python3 -c '
+          import re, os
+          manifest = "android/app/src/main/AndroidManifest.xml"
+          with open(manifest, "r") as f: c = f.read()
+          perms = "<uses-permission android:name=\"android.permission.INTERNET\"/>\n    <uses-permission android:name=\"android.permission.RECORD_AUDIO\"/>\n    <application"
+          c = c.replace("<application", perms, 1).replace("android:label=\"kai_app\"", "android:label=\"KAI\"")
+          with open(manifest, "w") as f: f.write(c)
+
+          for gf in ["android/app/build.gradle.kts", "android/app/build.gradle"]:
+              if os.path.exists(gf):
+                  with open(gf, "r") as f: g = f.read()
+                  g = re.sub(r"minSdk\s*=\s*[^\n]+", "minSdk = 24", g)
+                  g = re.sub(r"minSdkVersion\s+[^\n]+", "minSdkVersion 24", g)
+                  with open(gf, "w") as f: f.write(g)
+          '
       - name: Get Dependencies & Build APK
         run: |
           flutter pub get
-          flutter build apk --release
+          flutter build apk --release --no-shrink
       - name: Upload KAI APK
         uses: actions/upload-artifact@v4
         with:
