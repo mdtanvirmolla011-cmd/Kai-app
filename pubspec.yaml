@@ -12,7 +12,6 @@ dependencies:
   http: any
   speech_to_text: any
   flutter_tts: any
-  permission_handler: any
 
 flutter:
   uses-material-design: true
